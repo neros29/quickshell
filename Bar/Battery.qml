@@ -22,11 +22,12 @@ Text {
         return Math.round(normalized * 100); // 1 decimal place
     }
     function getBatteryIcon(percentage, state) {
-        const percentText = sigmoidBatteryPerc((percentage * 100)) + "%";
+        const transformed_percentage = sigmoidBatteryPerc((percentage * 100)) 
+        const percentText = transformed_percentage + "%";
         // Pick the right list based on state
         let list = (state === UPowerDeviceState.Charging) ? chargingIcons : normalIcons;
         // Clamp index between 0 and length-1
-        let index = Math.floor(percentage * (list.length));
+        let index = Math.floor((transformed_percentage / 100) * (list.length));
         return list[Math.max(0, Math.min(index, list.length - 1))] + " " + percentText;
     }
 
