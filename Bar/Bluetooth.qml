@@ -11,7 +11,6 @@ Text {
                 total += 1;
             }    
         }
-        console.log(total)
         return total
     }
     text: " " + get_total()
