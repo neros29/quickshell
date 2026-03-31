@@ -10,7 +10,7 @@ Text {
     readonly property var normalIcons:   ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]
 
     // --- Logic ---
-    function sigmoidBatteryPerc(real, steepness = 10) {
+    function sigmoidBatteryPerc(real, steepness = 5) {
         const x = (real / 100) * steepness - (steepness / 2);
         const sig = 1 / (1 + Math.exp(-x));
 
