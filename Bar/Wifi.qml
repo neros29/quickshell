@@ -26,7 +26,9 @@ Text {
         interval: 2000 // 2 seconds is usually better for iwctl to save CPU
         running: true
         repeat: true
-        onTriggered: wifiProc.running = true 
+        onTriggered: {
+            wifiProc.running = true 
+        }
     }
 
     Process {

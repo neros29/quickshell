@@ -1,5 +1,7 @@
 import QtQuick
+import QtQuick.Shapes
 import QtQuick.Layouts
+import Quickshell.Wayland
 import Quickshell
 import Quickshell.Io
 
@@ -32,8 +34,9 @@ Scope {
     property int barHeight: 38  // visible height of the bar
     property int barRadius: 8
     property int hideDelay: 0   // ms to wait before hiding after mouse leaves
-    property int showDuration: 126   // ms for the reveal animation
-    property int hideDuration: 126   // ms for the hide animation
+    property int showDuration: 300   // ms for the reveal animation
+    property int hideDuration: 300   // ms for the hide animation
+    property int screenBorderWidth: 4
 
     // -------------------------------------------------------------------------
     // SHARED STATE
@@ -57,35 +60,18 @@ Scope {
                     top: true
                     left: true
                     right: true
-                }
-                implicitHeight: root.barHeight
-
-                // --- THE HIDE MECHANIC ---
-                // We slide the bar off-screen by setting a negative top margin.
-                // margin.top = 0           → fully visible at top edge
-                // margin.top = -barHeight  → fully hidden above the screen
-                //
-                // The Behavior block makes any change to margins.top animated
-                // with a NumberAnimation. This is the core of the smooth slide.
-                //
-                margins.top: barHidden ? -root.barHeight : 0
-
-                Behavior on margins.top {
-                    NumberAnimation {
-                        duration: barHidden ? root.hideDuration : root.showDuration // S-curves need more time to show off the "slow" parts
-                        easing.type: barHidden ? Easing.Bezier : Easing.OutBack
-                        easing.overshoot: 3.5
-                        easing.bezierCurve: [0.7, 0, 0.3, 1, 1, 1]  // THE RETURN (Extreme S-Curve)
-                    }
+                    bottom: true
                 }
 
-                // --- EXCLUSION MODE ---
-                // When hidden, stop reserving space so windows use full screen.
-                // ExclusionMode.Auto  → reserve space (default, windows won't overlap)
-                // ExclusionMode.Ignore → don't reserve (windows use full screen)
-                // exclusionMode: barHidden ? ExclusionMode.Ignore : ExclusionMode.Auto
-                
+                WlrLayershell.keyboardFocus: KeyboardFocus.None
                 exclusionMode: ExclusionMode.Ignore
+                mask: Region {
+                    // The first item
+                    Region { item: rect }
+
+                    // The second item
+                    Region { item: peekStrip }
+                }
 
                 // --- HIDE STATE ---
                 // barHidden drives the margin animation above
@@ -93,44 +79,48 @@ Scope {
 
                 color: "transparent"
 
-                // --- HOVER DETECTION on the bar itself ---
-                // When the mouse enters the bar, cancel any pending hide.
-                // When it leaves, start the hide timer.
-                HoverHandler {
-                    id: barHover
-                    onHoveredChanged: {
-                        if (barHover.hovered) {
-                            // Mouse entered the bar — cancel hide
-                            hideTimer.stop();
-                            barWindow.barHidden = false;
-                        } else {
-                            // Mouse left the bar — start the delayed hide
-                            hideTimer.restart();
-                        }
-                    }
-                }
-
-                // Delayed hide timer — fires after hideDelay ms
-                Timer {
-                    id: hideTimer
-                    interval: root.hideDelay
-                    repeat: false
-                    onTriggered: barWindow.barHidden = true
-                }
-                // =====================================================================
-                // BAR CONTENT
-                // =====================================================================
                 Rectangle {
-                    anchors.fill: parent
+                    id: rect
+                    anchors.left: parent.left
+                    anchors.right: parent.right
                     color: colBg
                     border.color: colShadow
                     border.width: 2
-                    radius: root.barRadius
+                    implicitHeight: root.barHeight
+                    // radius: root.barRadius
+                    y: barWindow.barHidden ? -root.barHeight : 0
+                    Behavior on y {
+                        NumberAnimation {
+                            duration: barWindow.barHidden ? root.hideDuration : root.showDuration // S-curves need more time to show off the "slow" parts
+                            easing.type: barWindow.barHidden ? Easing.Bezier : Easing.OutBack
+                            easing.overshoot: 3.5
+                            easing.bezierCurve: [0.7, 0, 0.3, 1, 1, 1]  // THE RETURN (Extreme S-Curve)
+                        }
+                    }
+                    HoverHandler {
+                        id: barHover
+                        onHoveredChanged: {
+                            if (barHover.hovered) {
+                                // Mouse entered the bar — cancel hide
+                                hideTimer.stop();
+                                barWindow.barHidden = false;
+                            } else {
+                                // Mouse left the bar — start the delayed hide
+                                hideTimer.restart();
+                            }
+                        }
+                    }
 
+                    Timer {
+                        id: hideTimer
+                        interval: root.hideDelay
+                        repeat: false
+                        onTriggered: barWindow.barHidden = true
+                    }
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: 12
-                        anchors.rightMargin: 12
+                        anchors.leftMargin: 5
+                        anchors.rightMargin: 5
 
                         // LEFT
                         //
@@ -237,44 +227,65 @@ Scope {
                         }
                     }
                 }
-            }
-            // ==================================================================
-            // THE PEEK STRIP — the magic that makes auto-hide work!
-            // ==================================================================
-            //
-            // Problem: once the bar slides off-screen (margin.top = -38),
-            // there's nothing left at the top edge to hover over and bring it back.
-            //
-            // Solution: a second PanelWindow, just 2px tall, always at y=0.
-            // It's transparent and non-interactive, EXCEPT for a HoverHandler.
-            // When the mouse touches the top 2px of the screen, it shows the bar.
-            //
-            // This is the standard pattern for auto-hide bars on Wayland.
-            // ==================================================================
-            PanelWindow {
-                id: peekStrip
-                screen: parent.modelData
-                anchors {
-                    top: true
-                    left: true
-                    right: true
-                }
-                implicitHeight: 2      // just 2 pixels tall
-                color: "transparent"   // completely invisible
 
-                // Don't reserve space — windows go under this
-                exclusionMode: ExclusionMode.Ignore
+                Rectangle {
+                    id: peekStrip
+                    x: 0
+                    y: 0
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    implicitHeight: barWindow.barHidden ? root.screenBorderWidth: 0  // just 2 pixels ta
+                    color: Qt.rgba(0, 0, 0, 0)
 
-                // Hover detection: when mouse enters the top edge, reveal the bar
-                HoverHandler {
-                    id: peekHover
-                    onHoveredChanged: {
-                        if (peekHover.hovered) {
-                            hideTimer.stop();
-                            barWindow.barHidden = false;
+                    // Hover detection: when mouse enters the top edge, reveal the bar
+                    HoverHandler {
+                        id: peekHover
+                        onHoveredChanged: {
+                            if (peekHover.hovered) {
+                                hideTimer.stop();
+                                barWindow.barHidden = false;
+                            }
                         }
                     }
                 }
+
+                // Rectangle {
+                //     id: myTestShapeContainer
+                //     anchors.fill: parent
+                //     z: 0
+                //     color: "transparent"
+                //
+                //     Shape {
+                //         anchors.fill: parent
+                //
+                //         ShapePath {
+                //             // 1. Remove the standard stroke to avoid "half-outside" lines
+                //             strokeWidth: 0
+                //             strokeColor: "transparent"
+                //
+                //             // 2. The fillColor now acts as the border color
+                //             fillColor: root.colAccent 
+                //             fillRule: ShapePath.OddEvenFill
+                //
+                //             // --- OUTER BOUNDARY ---
+                //             // Hugs the absolute edge of the screen
+                //             startX: 0; startY: 0
+                //             PathLine { x: barWindow.width; y: 0 }
+                //             PathLine { x: barWindow.width; y: barWindow.height }
+                //             PathLine { x: 0; y: barWindow.height }
+                //             PathLine { x: 0; y: 0 }
+                //
+                //             // --- INNER BOUNDARY (The Hole) ---
+                //             // Offset by exactly your variable
+                //             PathMove { x: root.screenBorderWidth; y: root.screenBorderWidth } 
+                //             PathLine { x: barWindow.width - root.screenBorderWidth; y: root.screenBorderWidth }
+                //             PathLine { x: barWindow.width - root.screenBorderWidth; y: barWindow.height - root.screenBorderWidth }
+                //             PathLine { x: root.screenBorderWidth; y: barWindow.height - root.screenBorderWidth }
+                //             PathLine { x: root.screenBorderWidth; y: root.screenBorderWidth }
+                //         }
+                //     }
+                // }
+
             }
         }
     }

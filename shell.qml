@@ -8,6 +8,7 @@ import Quickshell.Services.UPower
 import "Bar"
 
 Scope {
+
     Bar {
         property color colBg: "#1a1a26"
         property color colShadow: "#131326"
