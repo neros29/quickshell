@@ -71,7 +71,11 @@ Item {
                     text: modelData
                     opacity: isActive ? 1 : 1
                     color: ws ? root.colDefault : root.colMuted
-                    font { family: root.fontFam; pixelSize: root.fontSize; bold: true }
+                    font { 
+                        family: root.fontFam
+                        pixelSize: root.fontSize;
+                        bold: true 
+                    }
                 }
 
                 MouseArea {

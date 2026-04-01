@@ -190,7 +190,7 @@ Scope {
                                 anchors.centerIn: parent
                                 spacing: 12
                                 Workspaces {
-                                    fontFam: root.FontFam
+                                    fontFam: root.fontFam
                                     fontSize: root.fontSize
                                     colDefault : root.colPurple
                                     colActive: "#ffffff"
