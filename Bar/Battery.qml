@@ -24,6 +24,9 @@ Text {
     function getBatteryIcon(percentage, state) {
         const transformed_percentage = sigmoidBatteryPerc((percentage * 100)) 
         const percentText = transformed_percentage + "%";
+        if (state === UPowerDeviceState.FullyCharged){
+            return ""
+        }
         // Pick the right list based on state
         let list = (state === UPowerDeviceState.Charging) ? chargingIcons : normalIcons;
         // Clamp index between 0 and length-1
