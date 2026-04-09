@@ -32,7 +32,7 @@ Scope {
             PanelWindow {
                 property var modelData
                 exclusionMode: ExclusionMode.Ignore
-                WlrLayershell.layer: WlrLayer.Overlay 
+                WlrLayershell.layer: WlrLayer.Top
                 id: main
                 screen: screenScope.modelData
                 anchors {
