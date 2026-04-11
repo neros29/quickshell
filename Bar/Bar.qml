@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Quickshell.Wayland
 import Quickshell
 import Quickshell.Io
+import "../Data/"
 
 Item {
     id: root
@@ -143,6 +144,19 @@ Item {
                     id: centerRow
                     anchors.centerIn: parent
                     spacing: 12
+                    Image {
+                        height: parent.height
+                        width: height
+                        source: "../assets/arch.png"
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                Data.wallShown = Data.wallShown ? false : true
+                            }
+                        }
+                    }
                     Workspaces {
                         fontFam: root.fontFam
                         fontSize: root.fontSize

@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Io
 import "../Bar/"
 import "../Data/"
+import "../WallpaperPicker/"
 
 Scope {
     id: root
@@ -43,11 +44,17 @@ Scope {
                 }
                 mask: Region {
                     Region {item: bar}
+                    Region {item: wallpaperPicker}
                 }
                 color: "transparent"
                 Bar{
                     z: 1
                     id: bar
+                }
+                WallpaperPicker{
+                    z: 1
+                    active: Data.wallShown
+                    id: wallpaperPicker
                 }
 
                 // Rectangle {
