@@ -1,48 +1,48 @@
 import QtQuick
 import Quickshell
 import Quickshell.Services.UPower
+import "../Components/"
+import "../Theme/"
 
-Text {
+Item {
     id: root
+    readonly property var device: UPower.displayDevice 
+    property var state: device.state
+    implicitHeight: battery.implicitHeight
+    implicitWidth: battery.implicitWidth
+    StatusWidget {
+        id: battery
 
-    // --- Configuration / Data ---
-    readonly property var chargingIcons: ["󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"]
-    readonly property var normalIcons:   ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]
+        icons: ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]
+        label: "Battery"
+        percentage: device.percentage * 100
+        layout: ["icon", "percentage"]
 
-    // --- Logic ---
-    function sigmoidBatteryPerc(real, steepness = 5) {
-        const x = (real / 100) * steepness - (steepness / 2);
-        const sig = 1 / (1 + Math.exp(-x));
+        color: Theme.colText1
+        font.family: Theme.font
+        font.pixelSize: Theme.fontSize
 
-        // Normalize so output exactly hits 0 at input=0 and 100 at input=100
-        const min = 1 / (1 + Math.exp(steepness / 2));
-        const max = 1 / (1 + Math.exp(-steepness / 2));
-        const normalized = (sig - min) / (max - min);
+        states: [
+            State {
+                name: "charging"
+                when: device.state === UPowerDeviceState.Charging
+                PropertyChanges { target: battery; icons: ["󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"]; layout: ["icon", "percentage"] }
+            },
+            State {
+                name: "charged"
+                when: device.state === UPowerDeviceState.FullyCharged
+                PropertyChanges { target: battery; icons: [""]; layout: ["icon"] }
+            },
+            State {
+                name: "discharging"
+                when: device.state !== UPowerDeviceState.Charging && device.state !== UPowerDeviceState.FullyCharged
+                PropertyChanges { target: battery; icons: ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]; layout: ["icon", "percentage"] }
+            }
+        ]
 
-        return Math.round(normalized * 100); // 1 decimal place
-    }
-    function getBatteryIcon(percentage, state) {
-        const transformed_percentage = sigmoidBatteryPerc((percentage * 100)) 
-        const percentText = transformed_percentage + "%";
-        if (state === UPowerDeviceState.FullyCharged){
-            return ""
+        MouseArea {
+            anchors.fill: parent
+            onClicked: Quickshell.execDetached(["omarchy-menu", "power"])
         }
-        // Pick the right list based on state
-        let list = (state === UPowerDeviceState.Charging) ? chargingIcons : normalIcons;
-        // Clamp index between 0 and length-1
-        let index = Math.floor((transformed_percentage / 100) * (list.length));
-        return list[Math.max(0, Math.min(index, list.length - 1))] + " " + percentText;
-    }
-
-    // --- UI Properties ---
-    // This binding updates automatically whenever percentage or state changes!
-    text: {
-        const device = UPower.displayDevice;
-        return getBatteryIcon(device.percentage, device.state);
-    }
-    // --- Interactions ---
-    MouseArea {
-        anchors.fill: parent
-        onClicked: Quickshell.execDetached(["omarchy-menu", "power"])
     }
 }

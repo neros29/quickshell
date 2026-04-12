@@ -183,24 +183,9 @@ Item {
                     id: rightRow
                     anchors.centerIn: parent
                     spacing: 12
-                    Bluetooth {
-                        font.pixelSize: root.fontSize
-                        font.bold: true
-                        font.family: root.fontFam
-                        color: root.colAccent
-                    }
-                    Wifi {
-                        font.pixelSize: root.fontSize
-                        font.bold: true
-                        font.family: root.fontFam
-                        color: root.colAccent
-                    }
-                    Battery {
-                        font.pixelSize: root.fontSize
-                        font.bold: true
-                        font.family: root.fontFam
-                        color: root.colAccent
-                    }
+                    Bluetooth {}
+                    Wifi {}
+                    Battery {}
                 }
             }
         }

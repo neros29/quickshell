@@ -2,83 +2,74 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
+import "../Components/"
+import "../Theme/"
 
-Text {
-    id: wifi
-    text: "missing"
-    font.pixelSize: 14
-    
-    property string ssid: ""
-    property int rssi: -100
+Item {
+    id: root
+    implicitHeight: statusWidget.implicitHeight
+    implicitWidth: statusWidget.implicitWidth
 
-    // Improved icon mapping
-    function get_icon(percent) {
-        let icons = ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"]
-        // Divide by 25 to get an index between 0 and 4
-        let index = Math.floor(percent / 25)
-        // Clamp the index to prevent array out-of-bounds errors
-        if (index < 0) index = 0
-        if (index > 4) index = 4
-        return icons[index]
+    StatusWidget {
+        id: statusWidget
+        font.family: Theme.font
+        font.pixelSize: Theme.fontSize
+        color: Theme.colText1
+        icons: wifiProc.parsed[0]
+        label: "emtpy"
+        percentage: wifiProc.parsed.length > 1 ? wifiProc.parsed[1] : -1
+        layout: percentage != -1 ? ["icon", "percentage"] : ["icon"] 
     }
+    Process {
+        function parseStream(lines){
+            let stateLine = lines.find(l => l.includes("State"))
+            let stationLine = lines.find(l => l.includes("Station"))
+            let rssiLine = lines.find(l => l.includes(" RSSI"))
 
+            if (stateLine && stateLine.includes("disconnected")) {
+
+                return [["󰤮 "]]
+            }
+            else if (stationLine && !stationLine.includes("wlan0")){
+                return [["󰀂"]]
+            }
+
+            // 2. Parse RSSI safely
+            else if (rssiLine) {
+                // splits "  AverageRSSI   -60 dBm" -> ["AverageRSSI", "-60", "dBm"]
+                let rssiParts = rssiLine.trim().split(/\s+/)
+                wifi.rssi = parseInt(rssiParts[1]) 
+            }
+
+            // 4. Calculate Percentage and clamp it between 0 and 100
+            let percent = 2 * (wifi.rssi + 100)
+            percent = Math.min(percent, 100)
+            percent = Math.max(percent, 0)
+            return [["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"], percent]
+        }
+
+        id: wifiProc
+        command: ["iwctl", "station", "wlan0", "show"]
+        running: true
+        property var parsed
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let lines = this.text.split("\n")
+                wifiProc.parsed = wifiProc.parseStream(lines)
+            }
+        }
+    }
     Timer {
-        interval: 2000 // 2 seconds is usually better for iwctl to save CPU
+        interval: 2000 
         running: true
         repeat: true
         onTriggered: {
             wifiProc.running = true 
         }
     }
-
-    Process {
-        id: wifiProc
-        // Calling iwctl directly is slightly faster than wrapping it in bash
-        command: ["iwctl", "station", "wlan0", "show"]
-        running: true
-
-        stdout: StdioCollector {
-            onStreamFinished: {
-                let lines = this.text.split("\n")
-
-                // Safely find lines (returns undefined if not found)
-                let stateLine = lines.find(l => l.includes("State"))
-                let stationLine = lines.find(l => l.includes("Station"))
-                let rssiLine = lines.find(l => l.includes(" RSSI"))
-                
-                // 1. Check if we are disconnected first
-                if (stateLine && stateLine.includes("disconnected")) {
-                    wifi.text = "󰤮 "
-                    wifi.ssid = ""
-                    wifi.rssi = -100
-                    return // Stop executing the rest of the function
-                }
-                else if (stationLine && !stationLine.includes("wlan0")){
-                    wifi.text = "󰀂" 
-                    return
-                }
-                
-                // 2. Parse RSSI safely
-                else if (rssiLine) {
-                    // splits "  AverageRSSI   -60 dBm" -> ["AverageRSSI", "-60", "dBm"]
-                    let rssiParts = rssiLine.trim().split(/\s+/)
-                    wifi.rssi = parseInt(rssiParts[1]) 
-                }
-
-                // 4. Calculate Percentage and clamp it between 0 and 100
-                let percent = 2 * (wifi.rssi + 100)
-                if (percent > 100) percent = 100
-                if (percent < 0) percent = 0
-                // 5. Update the text
-                //
-                wifi.text = get_icon(percent) + " " + Math.round(percent) + "%"
-            }
-        }
-    }
-
     MouseArea {
         anchors.fill: parent
-        // Use standard Quickshell detached execution for external scripts
         onClicked: Quickshell.execDetached(["omarchy-launch-wifi"]) 
     }
+
 }

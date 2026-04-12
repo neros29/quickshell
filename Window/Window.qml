@@ -35,6 +35,7 @@ Scope {
                 exclusionMode: ExclusionMode.Ignore
                 WlrLayershell.layer: WlrLayer.Top
                 id: main
+                color: Data.windowTint ? "#81000000" :  "transparent"
                 screen: screenScope.modelData
                 anchors {
                     top: true
@@ -45,8 +46,19 @@ Scope {
                 mask: Region {
                     Region {item: bar}
                     Region {item: wallpaperPicker}
+                    Region {item: mouseArea}
                 }
-                color: "transparent"
+                MouseArea {
+                    id: mouseArea
+                    // anchors.centerIn: parent
+                    height: parent.height
+                    width: parent.width
+                    y: Data.windowTint ? 0 : -height
+                    onClicked:{
+                        Data.wallShown = Data.wallShown ? false : true
+                        console.log(Data.wallShown)
+                    }
+                }
                 Bar{
                     z: 1
                     id: bar
