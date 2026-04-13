@@ -147,7 +147,7 @@ Item {
                     Image {
                         height: parent.height
                         width: height
-                        source: "../assets/arch.png"
+                        source: "../assets/icon-small.png"
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
                         MouseArea {

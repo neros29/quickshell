@@ -48,6 +48,7 @@ Item {
                     color: Theme.colBg
                     border.color: Theme.colShadow
                     border.width: 1
+                    height: text.implicitHeight
                     radius: 8
                     
                     // Track the drag offset separately
@@ -56,6 +57,7 @@ Item {
                     transform: Translate { x: notificationCard.dragOffset }
 
                     RowLayout {
+                        id: text
                         anchors.fill: parent
                         anchors.margins: 10
                         spacing: 12
@@ -74,8 +76,9 @@ Item {
 
                             Text {
                                 text: modelData.summary
-                                color: "#ffffff"
-                                font.pixelSize: 13
+                                color: Theme.colText2
+                                font.family: Theme.font
+                                font.pixelSize: Theme.fontSize
                                 font.bold: true
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
@@ -83,7 +86,8 @@ Item {
 
                             Text {
                                 text: modelData.body
-                                color: "#aaaaaa"
+                                color: Theme.colText2Muted
+                                font.family: Theme.font
                                 font.pixelSize: 11
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight

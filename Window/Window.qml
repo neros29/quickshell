@@ -59,7 +59,6 @@ Scope {
                     y: Data.windowTint ? 0 : -height
                     onClicked:{
                         Data.wallShown = Data.wallShown ? false : true
-                        console.log(Data.wallShown)
                     }
                 }
                 Bar{
