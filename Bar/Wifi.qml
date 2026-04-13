@@ -25,9 +25,8 @@ Item {
             let stateLine = lines.find(l => l.includes("State"))
             let stationLine = lines.find(l => l.includes("Station"))
             let rssiLine = lines.find(l => l.includes(" RSSI"))
-
+            let rssi = undefined
             if (stateLine && stateLine.includes("disconnected")) {
-
                 return [["󰤮 "]]
             }
             else if (stationLine && !stationLine.includes("wlan0")){
@@ -38,11 +37,11 @@ Item {
             else if (rssiLine) {
                 // splits "  AverageRSSI   -60 dBm" -> ["AverageRSSI", "-60", "dBm"]
                 let rssiParts = rssiLine.trim().split(/\s+/)
-                wifi.rssi = parseInt(rssiParts[1]) 
+                rssi = parseInt(rssiParts[1]) 
             }
 
             // 4. Calculate Percentage and clamp it between 0 and 100
-            let percent = 2 * (wifi.rssi + 100)
+            let percent = 2 * (rssi + 100)
             percent = Math.min(percent, 100)
             percent = Math.max(percent, 0)
             return [["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"], percent]
