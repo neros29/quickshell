@@ -7,6 +7,7 @@ import Quickshell.Io
 import "../Bar/"
 import "../Data/"
 import "../WallpaperPicker/"
+import "../Notifications/"
 
 Scope {
     id: root
@@ -47,6 +48,8 @@ Scope {
                     Region {item: bar}
                     Region {item: wallpaperPicker}
                     Region {item: mouseArea}
+                    Region {item: notificaatoin}
+
                 }
                 MouseArea {
                     id: mouseArea
@@ -67,6 +70,10 @@ Scope {
                     z: 1
                     active: Data.wallShown
                     id: wallpaperPicker
+                }
+                Notifications{
+                    z: 1
+                    id: notificaatoin
                 }
 
                 // Rectangle {
