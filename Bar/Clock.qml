@@ -1,8 +1,14 @@
 import QtQuick
 import Quickshell
+import "../Theme/"
 
 Text {
     property bool type: false
+
+    color: Theme.colText1
+    font.pixelSize: Theme.fontSize
+    font.bold: true
+    font.family: Theme.font
     text: type ? Qt.formatDateTime(clock.date, "MM/dd/yyyy h:mmap") : Qt.formatDateTime(clock.date, "dddd h:mmap")
     SystemClock {
         id: clock

@@ -3,16 +3,10 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
+import "../Theme/"
 
 Item {
     id: root
-    property var colDefault: "#cccccc"
-    property var colActive: "#ffffff"
-    property var colMuted: "#888888"
-    property var fontFam
-    property var fontSize
-
-    // Track the active workspace index (0-based)
     property int activeIndex: {
         var id = Hyprland.focusedWorkspace?.id ?? 1
         return id - 1  // our model is [1..10], index 0-9
@@ -26,8 +20,11 @@ Item {
         id: indicator
         z: 10
         text: "󱓻"
-        color: root.colActive
-        font { family: root.fontFam; pixelSize: root.fontSize; bold: true }
+        color: Theme.colFg
+        font { 
+            family: Theme.font;
+            pixelSize: Theme.fontSize;
+            bold: true }
 
         // Vertically center with the row
         anchors.verticalCenter: parent.verticalCenter
@@ -70,10 +67,10 @@ Item {
                     // but the visible icon comes from the floating indicator above
                     text: modelData
                     opacity: isActive ? 1 : 1
-                    color: ws ? root.colDefault : root.colMuted
+                    color: ws ? Theme.colText2 : Theme.colText2Muted
                     font { 
-                        family: root.fontFam
-                        pixelSize: root.fontSize;
+                        family: Theme.font
+                        pixelSize: Theme.fontSize;
                         bold: true 
                     }
                 }

@@ -1,9 +1,14 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../Theme/"
 
 Text {
     id: root
+    color: Theme.colText2
+    font.pixelSize: Theme.fontSize
+    font.bold: true
+    font.family: Theme.font
     text: "missing"
     Process {
         id: hostname
