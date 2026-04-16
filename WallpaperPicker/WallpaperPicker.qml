@@ -7,10 +7,11 @@ import "../Data/"
 Item {
     id: root
     anchors.centerIn: parent
-    property bool active: Data.wallShown
+    required property string screen
+    property string active: Data.wallShown
     property string wallPath: "$HOME/Wallpapers/"
     property int windowHeight: 450
-    height: active ? windowHeight : 0
+    height: active != "False" & active == screen ? windowHeight : 0
     width: Math.min(1000, height*2)
 
     Behavior on height {

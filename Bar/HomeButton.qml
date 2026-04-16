@@ -1,17 +1,24 @@
 import QtQuick
 import "../Data/"
 
-
-Image {
-    height: parent.height
-    width: height
-    source: "../assets/arch.png"
-    fillMode: Image.PreserveAspectCrop
-    asynchronous: true
+Rectangle{
+    color: "transparent"
+    width: image.width
+    height: image.height
+    property string screen
+    Image {
+        id: image
+        height: parent.height
+        width: height
+        source: "../assets/arch.png"
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+    }
     MouseArea {
         anchors.fill: parent
         onClicked: {
-            Data.wallShown = Data.wallShown ? false : true
+            Data.wallShown = Data.wallShown != "False" ? "False" : screen
+            console.log(Data.wallShown)
         }
     }
 }

@@ -13,9 +13,7 @@ Item {
     anchors.left: parent.left
     anchors.right: parent.right
     implicitHeight: barHidden ? 2 : barHeight
-    // -------------------------------------------------------------------------
-    // THEME
-    // -------------------------------------------------------------------------
+    required property string screen
     // -------------------------------------------------------------------------
     // AUTO-HIDE CONFIG — tweak these to your preference
     // -------------------------------------------------------------------------
@@ -84,6 +82,7 @@ Item {
                 anchors.centerIn: parent 
                 implicitHeight: rect.implicitHeight - 10
                 HomeButton {
+                    screen: root.screen
                     height: parent.height
                 }
                 Workspaces {}
