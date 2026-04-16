@@ -42,7 +42,7 @@ Scope {
                     width: parent.width
                     y: Data.windowTint  != "False" & screenScope.modelData.name == Data.windowTint ? 0 : -height
                     onClicked:{
-                        Data.wallShown = Data.wallShown ? "False" : screen.modelData.name
+                        Data.wallShown = Data.wallShown != "False" ? "False" : screen.modelData.name
                         console.log(Data.wallShown)
                     }
                 }

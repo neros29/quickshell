@@ -3,8 +3,8 @@ import "../Data/"
 
 Rectangle{
     color: "transparent"
-    width: image.width
-    height: image.height
+    width: image.width + 5
+    height: image.height + 5
     property string screen
     Image {
         id: image
