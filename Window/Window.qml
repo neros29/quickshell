@@ -18,10 +18,10 @@ Scope {
             id: screenScope
             required property ShellScreen modelData
             PanelWindow {
+                id: main
                 exclusionMode: ExclusionMode.Ignore
                 WlrLayershell.layer: WlrLayer.Top
-                id: main
-                color: Data.windowTint  != "False" & screenScope.modelData.name == Data.windowTint ? "#81000000" :  "transparent"
+                color: Data.windowTint != "False" & screenScope.modelData.name == Data.windowTint ? "#81000000" : "transparent"
                 screen: screenScope.modelData
                 anchors {
                     top: true
@@ -30,36 +30,43 @@ Scope {
                     bottom: true
                 }
                 mask: Region {
-                    Region {item: bar}
-                    Region {item: wallpaperPicker}
-                    Region {item: mouseArea}
-                    Region {item: notificaatoin}
-
+                    Region {
+                        item: bar
+                    }
+                    Region {
+                        item: wallpaperPicker
+                    }
+                    Region {
+                        item: mouseArea
+                    }
+                    Region {
+                        item: notificaatoin
+                    }
                 }
                 MouseArea {
                     id: mouseArea
                     height: parent.height
                     width: parent.width
-                    y: Data.windowTint  != "False" & screenScope.modelData.name == Data.windowTint ? 0 : -height
-                    onClicked:{
-                        Data.wallShown = Data.wallShown != "False" ? "False" : screen.modelData.name
-                        console.log(Data.wallShown)
+                    y: Data.windowTint != "False" & screenScope.modelData.name == Data.windowTint ? 0 : -height
+                    onClicked: {
+                        Data.wallShown = Data.wallShown != "False" ? "False" : screen.modelData.name;
+                        console.log(Data.wallShown);
                     }
                 }
-                Bar{
-                    z: 1
+                Bar {
                     id: bar
+                    z: 1
                     screen: screenScope.modelData.name
                 }
-                WallpaperPicker{
+                WallpaperPicker {
+                    id: wallpaperPicker
                     z: 1
                     active: Data.wallShown
                     screen: screenScope.modelData.name
-                    id: wallpaperPicker
                 }
-                Notifications{
-                    z: 1
+                Notifications {
                     id: notificaatoin
+                    z: 1
                 }
             }
         }

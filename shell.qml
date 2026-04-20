@@ -8,6 +8,6 @@ import Quickshell.Services.UPower
 import "Window/"
 
 Scope {
-    
-    Window {} 
+
+    Window {}
 }

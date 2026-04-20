@@ -12,7 +12,7 @@ Item {
     property string wallPath: "$HOME/Wallpapers/"
     property int windowHeight: 450
     height: active != "False" & active == screen ? windowHeight : 0
-    width: Math.min(1000, height*2)
+    width: Math.min(1000, height * 2)
 
     Behavior on height {
         NumberAnimation {
@@ -43,7 +43,9 @@ Item {
                 let lines = text.trim().split("\n");
                 for (let i = 0; i < lines.length; i++) {
                     if (lines[i].trim() !== "") {
-                        imageModel.append({"path": lines[i].trim()});
+                        imageModel.append({
+                            "path": lines[i].trim()
+                        });
                     }
                 }
             }
@@ -61,25 +63,59 @@ Item {
         pathItemCount: Math.min(11, imageModel.count)
 
         path: Path {
-            startX: 0 ; startY: root.height / 2
-            PathAttribute { name: "scale"; value: 0.5 }
-            PathAttribute { name: "opacity"; value: 255}
-            PathAttribute { name: "z"; value: 0 }
-            PathCurve { x: root.width / 2; y: root.height / 2 }
-            PathAttribute { name: "scale"; value: 1.2 }
-            PathAttribute { name: "opacity"; value: 255}
-            PathAttribute { name: "z"; value: 10 }
-            PathCurve { x: root.width; y: root.height / 2 }
-            PathAttribute { name: "scale"; value: 0.5 }
-            PathAttribute { name: "opacity"; value: 255 }
-            PathAttribute { name: "z"; value: 0 }
+            startX: 0
+            startY: root.height / 2
+            PathAttribute {
+                name: "scale"
+                value: 0.5
+            }
+            PathAttribute {
+                name: "opacity"
+                value: 255
+            }
+            PathAttribute {
+                name: "z"
+                value: 0
+            }
+            PathCurve {
+                x: root.width / 2
+                y: root.height / 2
+            }
+            PathAttribute {
+                name: "scale"
+                value: 1.2
+            }
+            PathAttribute {
+                name: "opacity"
+                value: 255
+            }
+            PathAttribute {
+                name: "z"
+                value: 10
+            }
+            PathCurve {
+                x: root.width
+                y: root.height / 2
+            }
+            PathAttribute {
+                name: "scale"
+                value: 0.5
+            }
+            PathAttribute {
+                name: "opacity"
+                value: 255
+            }
+            PathAttribute {
+                name: "z"
+                value: 0
+            }
         }
 
         delegate: Item {
             height: root.height
             width: height * 1.778
             scale: PathView.scale
-            opacity: PathView.opacity 
+            opacity: PathView.opacity
             z: PathView.z
 
             Rectangle {
@@ -100,8 +136,8 @@ Item {
                     MouseArea {
                         anchors.fill: parent
                         onClicked: {
-                            Quickshell.execDetached(["/home/neros/.alice/bin/bg-next", model.path])
-                            Data.wallShown = false
+                            Quickshell.execDetached(["/home/neros/.alice/bin/bg-next", model.path]);
+                            Data.wallShown = "False";
                         }
                     }
                 }

@@ -21,7 +21,6 @@ Item {
     property int hideDelay: 0   // ms to wait before hiding after mouse leaves
     property int showDuration: 250   // ms for the reveal animation
     property int hideDuration: 250   // ms for the hide animation
-
     property bool barHidden: true
 
     Rectangle {
@@ -71,15 +70,17 @@ Item {
             Pill {
                 implicitHeight: rect.implicitHeight - 10
                 Hostname {}
-                Divider{}
+                Divider {}
                 Clock {}
             }
 
-            Item { Layout.fillWidth: true }
+            Item {
+                Layout.fillWidth: true
+            }
 
             // Center
             Pill {
-                anchors.centerIn: parent 
+                anchors.centerIn: parent
                 implicitHeight: rect.implicitHeight - 10
                 HomeButton {
                     screen: root.screen
@@ -88,24 +89,27 @@ Item {
                 Workspaces {}
             }
 
-            Item { Layout.fillWidth: true }
+            Item {
+                Layout.fillWidth: true
+            }
 
             //RIGHT
             Pill {
                 implicitHeight: rect.implicitHeight - 10
                 Bluetooth {}
                 Wifi {}
-                Battery {}
+                Battery {
+                    id: battery
+                }
             }
         }
     }
-
     Rectangle {
         id: peekStrip
         anchors.left: parent.left
         anchors.right: parent.right
-        implicitHeight: root.barHidden ? 1: 0 
-        color: "transparent" 
+        implicitHeight: root.barHidden ? 1 : 0
+        color: "transparent"
 
         // Hover detection: when mouse enters the top edge, reveal the bar
         HoverHandler {
