@@ -5,6 +5,8 @@ import "../Theme/"
 
 Text {
     id: root
+
+    anchors.verticalCenter: parent.verticalCenter
     color: Theme.colText2
     font.pixelSize: Theme.fontSize
     font.bold: true
@@ -16,6 +18,6 @@ Text {
         stdout: StdioCollector {
             onStreamFinished: root.text = this.text || "missing"
         }
-        running: true;
+        running: true
     }
 }

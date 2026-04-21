@@ -8,14 +8,14 @@ Text {
     font.family: Theme.font
     font.pixelSize: Theme.fontSize
     text: " " + get_total()
-    function get_total(){
-        let total = 0
-        for (let i of Bluetooth.defaultAdapter.devices.values){
-            if (i.connected){
+    function get_total() {
+        let total = 0;
+        for (let i of Bluetooth.defaultAdapter.devices.values) {
+            if (i.connected) {
                 total += 1;
-            }    
+            }
         }
-        return total
+        return total;
     }
     MouseArea {
         anchors.fill: parent

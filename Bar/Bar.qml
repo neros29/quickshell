@@ -60,22 +60,21 @@ Item {
             onTriggered: root.barHidden = true
         }
 
-        RowLayout {
+        Item {
             anchors.fill: parent
+            implicitHeight: left.implicitHeight
             anchors.leftMargin: 5
             anchors.rightMargin: 5
 
             // LEFT
             //
             Pill {
+                id: left
+                anchors.left: parent.left
                 implicitHeight: rect.implicitHeight - 10
                 Hostname {}
                 Divider {}
                 Clock {}
-            }
-
-            Item {
-                Layout.fillWidth: true
             }
 
             // Center
@@ -89,12 +88,9 @@ Item {
                 Workspaces {}
             }
 
-            Item {
-                Layout.fillWidth: true
-            }
-
             //RIGHT
             Pill {
+                anchors.right: parent.right
                 implicitHeight: rect.implicitHeight - 10
                 Bluetooth {}
                 Wifi {}

@@ -5,6 +5,7 @@ import "../Theme/"
 Text {
     property bool type: false
 
+    anchors.verticalCenter: parent.verticalCenter
     color: Theme.colText1
     font.pixelSize: Theme.fontSize
     font.bold: true

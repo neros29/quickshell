@@ -8,8 +8,8 @@ import "../Theme/"
 Item {
     id: root
     property int activeIndex: {
-        var id = Hyprland.focusedWorkspace?.id ?? 1
-        return id - 1  // our model is [1..10], index 0-9
+        var id = Hyprland.focusedWorkspace?.id ?? 1;
+        return id - 1;  // our model is [1..10], index 0-9
     }
 
     implicitWidth: row.implicitWidth
@@ -21,10 +21,11 @@ Item {
         z: 10
         text: "󱓻"
         color: Theme.colFg
-        font { 
-            family: Theme.font;
-            pixelSize: Theme.fontSize;
-            bold: true }
+        font {
+            family: Theme.font
+            pixelSize: Theme.fontSize
+            bold: true
+        }
 
         // Vertically center with the row
         anchors.verticalCenter: parent.verticalCenter
@@ -32,9 +33,10 @@ Item {
         // Animated x position — slides smoothly to target
         x: {
             // Find the delegate item at activeIndex and get its x
-            var target = repeater.itemAt(root.activeIndex)
-            if (!target) return 0
-            return target.x + (target.width - width) / 2
+            var target = repeater.itemAt(root.activeIndex);
+            if (!target)
+                return 0;
+            return target.x + (target.width - width) / 2;
         }
 
         Behavior on x {
@@ -68,10 +70,10 @@ Item {
                     text: modelData
                     opacity: isActive ? 1 : 1
                     color: ws ? Theme.colText2 : Theme.colText2Muted
-                    font { 
+                    font {
                         family: Theme.font
-                        pixelSize: Theme.fontSize;
-                        bold: true 
+                        pixelSize: Theme.fontSize
+                        bold: true
                     }
                 }
 
