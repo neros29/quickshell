@@ -1,7 +1,7 @@
 import QtQuick
 import "../Data/"
 
-Rectangle{
+Rectangle {
     color: "transparent"
     width: image.width
     height: image.height
@@ -17,8 +17,8 @@ Rectangle{
     MouseArea {
         anchors.fill: parent
         onClicked: {
-            Data.wallShown = Data.wallShown != "False" ? "False" : screen
-            console.log(Data.wallShown)
+            Data.wallShown = Data.wallShown != "False" ? "False" : screen;
+            console.log(Data.wallShown);
         }
     }
 }

@@ -120,7 +120,6 @@ QtObject {
     readonly property color colSurfaceContainerHighest: getColor("surface_container_highest")
 
     // Legacy / UI Helpers
-    readonly property color colPillBorder: colBorder
     property int pillRadius: 12
     property string font: "monospace"
     property int fontSize: 13

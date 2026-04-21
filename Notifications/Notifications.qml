@@ -1,35 +1,38 @@
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Services.Notifications
 import "../Theme/"
+import "../Data/"
 
 Item {
     id: notificationArea
+
+    required property var screen
     anchors.right: parent.right
     anchors.top: parent.top
-    
+
     // Use implicit sizing - Item will be as small as its content
     implicitWidth: notifyColumn.implicitWidth
-    implicitHeight: notifyColumn.implicitHeight
+    implicitHeight: Data.notification == screen ? notifyColumn.implicitHeight : 0
+    property var focused: Data.notification == screen
 
     property int notificationWidth: 300
     property int notificationHeight: 70
     property int margin: 10
     property int spacing: 8
-
     NotificationServer {
         id: notificationServer
-        onNotification: (notification) => {
-            notification.tracked = true
+        onNotification: notification => {
+            Data.notification = Data.notification === "False" ? Hyprland.focusedMonitor.name : Data.notification;
+            notification.tracked = true;
         }
     }
-
     Column {
         id: notifyColumn
         anchors.top: parent.top
         anchors.right: parent.right
-        anchors.margins: margin
+        anchors.margins: parent.margin
         spacing: notificationArea.spacing
 
         Repeater {
@@ -44,17 +47,20 @@ Item {
 
                 Rectangle {
                     id: notificationCard
+                    visible: focused
                     anchors.fill: parent
                     color: Theme.colBg
                     border.color: Theme.colShadow
                     border.width: 1
                     height: text.implicitHeight
                     radius: 8
-                    
+
                     // Track the drag offset separately
                     property real dragOffset: 0
-                    
-                    transform: Translate { x: notificationCard.dragOffset }
+
+                    transform: Translate {
+                        x: notificationCard.dragOffset
+                    }
 
                     RowLayout {
                         id: text
@@ -99,12 +105,12 @@ Item {
 
                     // Entry animation on creation
                     Component.onCompleted: {
-                        entryAnimation.start()
+                        entryAnimation.start();
                     }
 
                     SequentialAnimation {
                         id: entryAnimation
-                        
+
                         ParallelAnimation {
                             NumberAnimation {
                                 target: notificationCard
@@ -114,7 +120,7 @@ Item {
                                 duration: 250
                                 easing.type: Easing.OutCubic
                             }
-                            
+
                             NumberAnimation {
                                 target: notificationCard
                                 property: "scale"
@@ -140,7 +146,7 @@ Item {
                     // Dismiss animation
                     SequentialAnimation {
                         id: dismissAnimation
-                        
+
                         ParallelAnimation {
                             NumberAnimation {
                                 id: dismissSlideAnimation
@@ -150,7 +156,7 @@ Item {
                                 // Duration will be set dynamically based on remaining distance
                                 easing.type: Easing.OutCubic
                             }
-                            
+
                             NumberAnimation {
                                 target: notificationCard
                                 property: "opacity"
@@ -158,10 +164,11 @@ Item {
                                 duration: 200
                             }
                         }
-                        
+
                         ScriptAction {
                             script: {
-                                modelData.dismiss()
+                                Data.notification = notificationServer.trackedNotifications.values.length > 1 ? Data.notification : "False";
+                                modelData.dismiss();
                             }
                         }
                     }
@@ -169,59 +176,59 @@ Item {
                     MouseArea {
                         id: mouseArea
                         anchors.fill: parent
-                        
+
                         property real startX: 0
                         property real lastX: 0
                         property real lastTime: 0
                         property bool isDragging: false
-                        
-                        onPressed: (mouse) => {
-                            startX = mouse.x
-                            lastX = mouse.x
-                            lastTime = Date.now()
-                            isDragging = true
+
+                        onPressed: mouse => {
+                            startX = mouse.x;
+                            lastX = mouse.x;
+                            lastTime = Date.now();
+                            isDragging = true;
                         }
-                        
+
                         onReleased: {
-                            isDragging = false
-                            
+                            isDragging = false;
+
                             // Calculate velocity (pixels per millisecond)
-                            let currentTime = Date.now()
-                            let deltaTime = currentTime - lastTime
-                            let deltaX = notificationCard.dragOffset - (lastX - startX)
-                            let velocity = deltaTime > 0 ? Math.abs(deltaX / deltaTime) : 0
-                            
-                            if (notificationCard.dragOffset > 50 || velocity > 0.5) {
+                            let currentTime = Date.now();
+                            let deltaTime = currentTime - lastTime;
+                            let deltaX = notificationCard.dragOffset - (lastX - startX);
+                            let velocity = deltaTime > 0 ? Math.abs(deltaX / deltaTime) : 0;
+
+                            if (notificationCard.dragOffset > 30 || velocity > 0.5) {
                                 // Dismiss if dragged far enough OR fast enough
-                                let remainingDistance = (notificationWidth + 50) - notificationCard.dragOffset
-                                
+                                let remainingDistance = (notificationWidth + 50) - notificationCard.dragOffset;
+
                                 // Calculate duration based on velocity
                                 // Clamp between 150-400ms for reasonable animation
-                                let calculatedDuration = velocity > 0.1 ? Math.min(400, Math.max(150, remainingDistance / velocity)) : 300
-                                dismissSlideAnimation.duration = calculatedDuration
-                                
-                                dismissAnimation.start()
+                                let calculatedDuration = velocity > 0.1 ? Math.min(400, Math.max(150, remainingDistance / velocity)) : 300;
+                                dismissSlideAnimation.duration = calculatedDuration;
+
+                                dismissAnimation.start();
                             } else {
                                 // Snap back
-                                slideBackAnimation.start()
+                                slideBackAnimation.start();
                             }
                         }
-                        
-                        onPositionChanged: (mouse) => {
+
+                        onPositionChanged: mouse => {
                             if (isDragging) {
-                                let offset = mouse.x - startX
+                                let offset = mouse.x - startX;
                                 // Only allow dragging to the right
                                 if (offset > 0) {
-                                    notificationCard.dragOffset = offset
-                                    lastX = mouse.x
-                                    lastTime = Date.now()
+                                    notificationCard.dragOffset = offset;
+                                    lastX = mouse.x;
+                                    lastTime = Date.now();
                                 }
                             }
                         }
-                        
+
                         onCanceled: {
-                            isDragging = false
-                            slideBackAnimation.start()
+                            isDragging = false;
+                            slideBackAnimation.start();
                         }
                     }
                 }

@@ -40,7 +40,7 @@ Scope {
                         item: mouseArea
                     }
                     Region {
-                        item: notificaatoin
+                        item: notification
                     }
                 }
                 MouseArea {
@@ -65,7 +65,8 @@ Scope {
                     screen: screenScope.modelData.name
                 }
                 Notifications {
-                    id: notificaatoin
+                    id: notification
+                    screen: screenScope.modelData.name
                     z: 1
                 }
             }
