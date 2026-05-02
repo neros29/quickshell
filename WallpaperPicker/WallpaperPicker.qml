@@ -1,17 +1,16 @@
 import QtQuick
-import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import "../Data/"
 
-Item {
+FocusScope {
     id: root
     anchors.centerIn: parent
     required property string screen
-    property string active: Data.wallShown
+    property bool active: Data.get(screen, "WallpaperPicker")
     property string wallPath: "$HOME/Wallpapers/"
     property int windowHeight: 450
-    height: active != "False" & active == screen ? windowHeight : 0
+    height: active ? windowHeight : 0
     width: Math.min(1000, height * 2)
 
     Behavior on height {
@@ -54,6 +53,13 @@ Item {
 
     PathView {
         id: view
+        focus: parent.active
+        Keys.onPressed: event => {
+            if (event.key === Qt.Key_Escape) {
+                Data.removeWithCaller(screen, "WndowTint");
+                event.accepted = true;
+            }
+        }
         // --- BIND VISIBILITY TO THE PROPERTY ---
         // visible: root.active
         // enabled: root.active
@@ -137,7 +143,7 @@ Item {
                         anchors.fill: parent
                         onClicked: {
                             Quickshell.execDetached(["/home/neros/.alice/bin/bg-next", model.path]);
-                            Data.wallShown = "False";
+                            Data.removeWithCaller(screen, "WindowTint");
                         }
                     }
                 }

@@ -2,12 +2,14 @@ import QtQuick
 import QtQuick.Shapes
 import QtQuick.Layouts
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import Quickshell
 import Quickshell.Io
 import "../Bar/"
 import "../Data/"
 import "../WallpaperPicker/"
 import "../Notifications/"
+import "../AppLauncher/"
 
 Scope {
     id: root
@@ -19,9 +21,12 @@ Scope {
             required property ShellScreen modelData
             PanelWindow {
                 id: main
+                property string screen_name: screenScope.modelData.name
                 exclusionMode: ExclusionMode.Ignore
                 WlrLayershell.layer: WlrLayer.Top
-                color: Data.windowTint != "False" & screenScope.modelData.name == Data.windowTint ? "#81000000" : "transparent"
+
+                property bool windowTintActive: Data.get(screen_name, "WindowTint")
+                color: windowTintActive ? "#81000000" : "transparent"
                 screen: screenScope.modelData
                 anchors {
                     top: true
@@ -42,30 +47,41 @@ Scope {
                     Region {
                         item: notification
                     }
+                    Region {
+                        item: appLauncher
+                    }
+                }
+                HyprlandFocusGrab {
+                    id: grab
+                    active: main.windowTintActive
+                    windows: [main]
                 }
                 MouseArea {
                     id: mouseArea
                     height: parent.height
                     width: parent.width
-                    y: Data.windowTint != "False" & screenScope.modelData.name == Data.windowTint ? 0 : -height
+                    y: main.windowTintActive ? 0 : -height
                     onClicked: {
-                        Data.wallShown = Data.wallShown != "False" ? "False" : screen.modelData.name;
-                        console.log(Data.wallShown);
+                        Data.removeWithCaller(main.screen_name, "WindowTint");
                     }
                 }
                 Bar {
                     id: bar
-                    z: 1
+                    z: 1000
                     screen: screenScope.modelData.name
                 }
                 WallpaperPicker {
                     id: wallpaperPicker
                     z: 1
-                    active: Data.wallShown
                     screen: screenScope.modelData.name
                 }
                 Notifications {
                     id: notification
+                    screen: screenScope.modelData.name
+                    z: 1
+                }
+                AppLauncher {
+                    id: appLauncher
                     screen: screenScope.modelData.name
                     z: 1
                 }

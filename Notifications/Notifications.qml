@@ -11,10 +11,10 @@ Item {
     required property var screen
     anchors.right: parent.right
     anchors.top: parent.top
-
+    property bool active: Data.get(screen, "Notification")
     // Use implicit sizing - Item will be as small as its content
     implicitWidth: notifyColumn.implicitWidth
-    implicitHeight: Data.notification == screen ? notifyColumn.implicitHeight : 0
+    implicitHeight: active ? notifyColumn.implicitHeight : 0
     property var focused: Data.notification == screen
 
     property int notificationWidth: 300
@@ -24,7 +24,11 @@ Item {
     NotificationServer {
         id: notificationServer
         onNotification: notification => {
-            Data.notification = Data.notification === "False" ? Hyprland.focusedMonitor.name : Data.notification;
+            if (!notificationArea.active && notificationArea.screen === Hyprland.focusedMonitor.name) {
+                console.log(active);
+                Data.toggle(notificationArea.screen, "Notification");
+                console.log(active);
+            }
             notification.tracked = true;
         }
     }
@@ -47,7 +51,7 @@ Item {
 
                 Rectangle {
                     id: notificationCard
-                    visible: focused
+                    visible: active
                     anchors.fill: parent
                     color: Theme.colBg
                     border.color: Theme.colShadow
@@ -167,7 +171,9 @@ Item {
 
                         ScriptAction {
                             script: {
-                                Data.notification = notificationServer.trackedNotifications.values.length > 1 ? Data.notification : "False";
+                                if (notificationServer.trackedNotifications.values.length <= 1) {
+                                    Data.toggle(screen, "Notification");
+                                }
                                 modelData.dismiss();
                             }
                         }

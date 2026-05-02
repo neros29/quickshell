@@ -17,8 +17,8 @@ Rectangle {
     MouseArea {
         anchors.fill: parent
         onClicked: {
-            Data.wallShown = Data.wallShown != "False" ? "False" : screen;
-            console.log(Data.wallShown);
+            let id = Data.toggle(screen, "WallpaperPicker");
+            Data.toggle(screen, "WindowTint", id);
         }
     }
 }
