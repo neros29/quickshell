@@ -133,6 +133,7 @@ FocusScope {
                 clip: true
 
                 Image {
+                    antialiasing: true
                     anchors.centerIn: parent
                     height: parent.height
                     width: parent.width
