@@ -5,8 +5,6 @@ import "../Theme/"
 Rectangle {
     id: pillRoot
 
-    // Properties to match your theme
-
     // Allows you to put items directly inside the Pill in your main file
     default property alias content: internalRow.data
     anchors.verticalCenter: parent.verticalCenter

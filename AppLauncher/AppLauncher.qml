@@ -4,31 +4,54 @@ import QtQuick.Layouts // Required for easy positioning
 import "../Data/"
 import "../Theme/"
 
-FocusScope {
+Item {
     id: root
     property bool active: Data.get(screen, "AppLauncher")
-    y: active ? y_pos : parent.height + height
     required property string screen
     property int windowHeight: 450
-    x: (parent.width - width) / 2
-    property int y_pos: (parent.height - height) / 2
-    // The visibility logic remains yours
+
     height: windowHeight
     width: Math.min(1000, height * 2)
+    x: (parent.width - width) / 2
 
-    Behavior on y {
-        NumberAnimation {
-            duration: 300
-            easing.type: Easing.OutBack
-            easing.overshoot: 1
+    y: parent.height + height
+
+    states: [
+        State {
+            name: "visible"
+            when: root.active
+            PropertyChanges {
+                target: root
+                y: (root.parent.height - root.height) / 2
+            }
         }
-    }
+    ]
 
-    // This is the main background of your launcher
+    transitions: [
+        Transition {
+            from: "*"
+            to: "visible"
+            NumberAnimation {
+                properties: "y"
+                duration: 300
+                easing.type: Easing.OutBack
+                easing.overshoot: 1
+            }
+        },
+        Transition {
+            from: "visible"
+            to: "*"
+            NumberAnimation {
+                properties: "y"
+                duration: 300
+                easing.type: Easing.OutBack
+            }
+        }
+    ]
     Rectangle {
         id: mainContainer
         anchors.fill: parent
-        color: Theme.colBg // Assuming you have a background color in Theme
+        color: Theme.colBg
         border.color: Theme.colText1 // Optional: a subtle border
         border.width: 1
         radius: 8
