@@ -15,7 +15,6 @@ Item {
     // Use implicit sizing - Item will be as small as its content
     implicitWidth: notifyColumn.implicitWidth
     implicitHeight: active ? notifyColumn.implicitHeight : 0
-    property var focused: Data.notification == screen
 
     property int notificationWidth: 300
     property int notificationHeight: 70
@@ -25,9 +24,7 @@ Item {
         id: notificationServer
         onNotification: notification => {
             if (!notificationArea.active && notificationArea.screen === Hyprland.focusedMonitor.name) {
-                console.log(active);
                 Data.toggle(notificationArea.screen, "Notification");
-                console.log(active);
             }
             notification.tracked = true;
         }
@@ -54,7 +51,7 @@ Item {
                     visible: active
                     anchors.fill: parent
                     color: Theme.colBg
-                    border.color: Theme.colShadow
+                    border.color: Theme.colText1
                     border.width: 1
                     height: text.implicitHeight
                     radius: 8

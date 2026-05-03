@@ -1,19 +1,15 @@
 import QtQuick
-import Quickshell
 
 Text {
     id: root
 
     // These are the properties you pass in
-    //
-    required property var icons        // e.g., ["󰤏", "󰤟", "󰤢"]
-    required property int percentage   // e.g., 50
-    required property string label     // Renamed 'text' to 'label' to avoid confusion with the 'text' property
+    required property var icons
+    required property int percentage
+    required property string label
 
-    // This defines the order: e.g., ["icon", "label", "percentage"]
     property var layout: ["icon", "label", "percentage"]
 
-    // We use a function to build the string so it's easy to debug
     function buildText() {
         let result = "";
 
@@ -32,7 +28,7 @@ Text {
                 result += root.percentage + "%";
                 break;
             default:
-                console.log("Unknown layout part: " + part);
+                console.warn("[StatusWidget] Unknown layout part: " + part);
                 break;
             }
             if (i + 1 < root.layout.length) {
@@ -41,6 +37,5 @@ Text {
         }
         return result;
     }
-    // The actual text displayed
     text: buildText()
 }

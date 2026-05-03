@@ -10,7 +10,11 @@ Text {
     text: " " + get_total()
     function get_total() {
         let total = 0;
-        for (let i of Bluetooth.defaultAdapter.devices.values) {
+        let devices = Bluetooth.defaultAdapter;
+        if (!devices) {
+            return 0;
+        }
+        for (let i of devices.devices.values) {
             if (i.connected) {
                 total += 1;
             }

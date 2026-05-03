@@ -1,7 +1,4 @@
 import QtQuick
-import QtQuick.Layouts
-import Quickshell
-import Quickshell.Io
 import Quickshell.Hyprland
 import "../Theme/"
 
@@ -65,10 +62,7 @@ Item {
 
                 Text {
                     id: label
-                    // When active, show a transparent placeholder so space is reserved
-                    // but the visible icon comes from the floating indicator above
                     text: modelData
-                    opacity: isActive ? 1 : 1
                     color: ws ? Theme.colText2 : Theme.colText2Muted
                     font {
                         family: Theme.font

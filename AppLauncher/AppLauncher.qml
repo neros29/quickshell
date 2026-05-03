@@ -12,7 +12,6 @@ FocusScope {
     property int windowHeight: 450
     x: (parent.width - width) / 2
     property int y_pos: (parent.height - height) / 2
-
     // The visibility logic remains yours
     height: windowHeight
     width: Math.min(1000, height * 2)
@@ -33,13 +32,6 @@ FocusScope {
         border.color: Theme.colText1 // Optional: a subtle border
         border.width: 1
         radius: 8
-        focus: parent.active
-        Keys.onPressed: event => {
-            if (event.key === Qt.Key_Escape) {
-                Data.removeWithCaller(screen, "WndowTint");
-                event.accepted = true;
-            }
-        }
         // ColumnLayout stacks items vertically (Search Bar on top, List on bottom)
         ColumnLayout {
             visible: active
@@ -75,9 +67,6 @@ FocusScope {
                     console.log("Searching for: " + text);
                     // Here you will trigger your backend/IPC call
                 }
-
-                // Auto-focus the search bar when the launcher opens
-                Component.onCompleted: forceActiveFocus()
             }
 
             // --- RESULTS SECTION ---

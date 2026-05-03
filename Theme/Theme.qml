@@ -16,7 +16,7 @@ QtObject {
         watchChanges: true
 
         onFileChanged: {
-            console.log("📁 Theme file change detected on disk.");
+            console.log("[Theme] Theme file change detected on disk.");
             reload();
         }
 
@@ -26,11 +26,11 @@ QtObject {
                     let parsed = JSON.parse(text());
                     if (parsed && parsed.colors) {
                         root.jsonData = parsed;
-                        console.log("✅ Theme data successfully parsed and updated.");
+                        console.log("[Theme] Theme has been updated.");
                     }
                 } catch (e) {
                     // This often happens if the theme script is still writing the file
-                    console.log("⏳ JSON parse failed (file may be busy). Waiting for next update...");
+                    console.error("[Theme] JSON parse failed (file may be busy). Waiting for next update...");
                 }
             }
         }
@@ -42,7 +42,7 @@ QtObject {
             try {
                 jsonData = JSON.parse(jsonFile.text());
             } catch (e) {
-                console.log("Initial JSON parse failed.");
+                console.error("[Theme] Initial JSON parse failed.");
             }
         }
     }
@@ -53,7 +53,7 @@ QtObject {
 
     function toggleDarkMode() {
         useDarkMode = !useDarkMode;
-        console.log("🌗 Theme mode switched to:", themeMode);
+        console.log("[Theme] Mode switched to:", themeMode);
     }
 
     // --- Core Color Picker Logic ---
@@ -67,7 +67,7 @@ QtObject {
 
         var colorObj = jsonData.colors[colorPath];
         if (!colorObj) {
-            console.warn(`⚠️ Key missing in JSON: ${colorPath}`);
+            console.warn(`[Theme] Key missing in JSON: ${colorPath}`);
             return errorFallback;
         }
 

@@ -6,8 +6,8 @@ import "../Theme/"
 
 Item {
     id: root
-    readonly property var device: UPower.displayDevice 
-    property var state: device.state
+    readonly property var device: UPower.displayDevice
+    readonly property var state: device.state
     implicitHeight: battery.implicitHeight
     implicitWidth: battery.implicitWidth
     StatusWidget {
@@ -26,17 +26,29 @@ Item {
             State {
                 name: "charging"
                 when: device.state === UPowerDeviceState.Charging
-                PropertyChanges { target: battery; icons: ["󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"]; layout: ["icon", "percentage"] }
+                PropertyChanges {
+                    target: battery
+                    icons: ["󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"]
+                    layout: ["icon", "percentage"]
+                }
             },
             State {
                 name: "charged"
                 when: device.state === UPowerDeviceState.FullyCharged
-                PropertyChanges { target: battery; icons: [""]; layout: ["icon"] }
+                PropertyChanges {
+                    target: battery
+                    icons: [""]
+                    layout: ["icon"]
+                }
             },
             State {
                 name: "discharging"
                 when: device.state !== UPowerDeviceState.Charging && device.state !== UPowerDeviceState.FullyCharged
-                PropertyChanges { target: battery; icons: ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]; layout: ["icon", "percentage"] }
+                PropertyChanges {
+                    target: battery
+                    icons: ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]
+                    layout: ["icon", "percentage"]
+                }
             }
         ]
 

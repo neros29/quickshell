@@ -1,10 +1,4 @@
 import QtQuick
-import QtQuick.Shapes
-import QtQuick.Layouts
-import Quickshell.Wayland
-import Quickshell
-import Quickshell.Io
-import "../Data/"
 import "../Theme/"
 import "../Components/"
 
@@ -92,6 +86,7 @@ Item {
             Pill {
                 anchors.right: parent.right
                 implicitHeight: rect.implicitHeight - 10
+                Tray {}
                 Bluetooth {}
                 Wifi {}
                 Battery {

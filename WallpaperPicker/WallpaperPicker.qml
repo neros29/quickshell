@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Io
 import "../Data/"
 
-FocusScope {
+Item {
     id: root
     anchors.centerIn: parent
     required property string screen
@@ -53,13 +53,6 @@ FocusScope {
 
     PathView {
         id: view
-        focus: parent.active
-        Keys.onPressed: event => {
-            if (event.key === Qt.Key_Escape) {
-                Data.removeWithCaller(screen, "WndowTint");
-                event.accepted = true;
-            }
-        }
         // --- BIND VISIBILITY TO THE PROPERTY ---
         // visible: root.active
         // enabled: root.active

@@ -31,24 +31,23 @@ Item {
                 return [["󰤮 "]];
             } else if (stationLine && !stationLine.includes("wlan0")) {
                 return [["󰀂"]];
-            } else
-
-            // 2. Parse RSSI safely
-            if (rssiLine) {
+            } else if (rssiLine) {
                 // splits "  AverageRSSI   -60 dBm" -> ["AverageRSSI", "-60", "dBm"]
                 let rssiParts = rssiLine.trim().split(/\s+/);
                 rssi = parseInt(rssiParts[1]);
             }
 
-            // 4. Calculate Percentage and clamp it between 0 and 100
             let percent = 2 * (rssi + 100);
+            if (precent === NaN) {
+                return [["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"], percent];
+            }
             percent = Math.min(percent, 100);
             percent = Math.max(percent, 0);
             return [["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"], percent];
         }
         command: ["iwctl", "station", "wlan0", "show"]
         running: true
-        property var parsed
+        property var parsed: [["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"], 0]
         stdout: StdioCollector {
             onStreamFinished: {
                 let lines = this.text.split("\n");
