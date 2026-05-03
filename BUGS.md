@@ -16,3 +16,7 @@
 - **File:** `Data/Data.qml:45-59`
 - If `removeWithCaller` is called with a type that doesn't exist (e.g. `"WndowTint"` from bugs #1/#2), it does nothing with no warning. Adding a `console.warn` would help debugging.
 
+### 5. Tray icons show missing icon, icon.
+- **File:** `Bar/Tray.qml:80-96`
+- The try icon shows the missing icon, icon for most system tray icons.
+
