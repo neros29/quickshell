@@ -38,9 +38,6 @@ Item {
             }
 
             let percent = 2 * (rssi + 100);
-            if (precent === NaN) {
-                return [["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"], percent];
-            }
             percent = Math.min(percent, 100);
             percent = Math.max(percent, 0);
             return [["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"], percent];
