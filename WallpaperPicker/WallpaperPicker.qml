@@ -1,14 +1,15 @@
 import QtQuick
 import Quickshell
+import Quickshell.Widgets
 import Quickshell.Io
 import "../Data/"
+import "../Theme/"
 
 Item {
     id: root
     anchors.centerIn: parent
     required property string screen
     property bool active: Data.get(screen, "WallpaperPicker")
-    property string wallPath: "$HOME/Wallpapers/"
     property int windowHeight: 450
     height: active ? windowHeight : 0
     width: Math.min(1000, height * 2)
@@ -29,9 +30,8 @@ Item {
     // }
     Process {
         id: folderProc
-        property var path: root.wallPath
-        property var script_path: "$HOME/.alice/bin/sort_by_color"
-        command: ["sh", "-s", "-c", script_path + " " + path]
+        property var script_path: "$HOME/.alice/bin/get-wallpaper"
+        command: ["sh", "-s", "-c", script_path]
         running: true
 
         stdout: StdioCollector {
@@ -40,10 +40,12 @@ Item {
                     imageModel.remove(i);
                 }
                 let lines = text.trim().split("\n");
+                lines = lines.sort();
                 for (let i = 0; i < lines.length; i++) {
                     if (lines[i].trim() !== "") {
                         imageModel.append({
-                            "path": lines[i].trim()
+                            "path": lines[i].trim().replace("/thumb/", "/"),
+                            "thumb": lines[i].trim()
                         });
                     }
                 }
@@ -117,11 +119,12 @@ Item {
             opacity: PathView.opacity
             z: PathView.z
 
-            Rectangle {
+            ClippingRectangle {
+                id: clipedrect
                 anchors.fill: parent
-                color: "#22ffffff"
-                border.color: "white"
+                color: Theme.colBg
                 border.width: 2
+                border.color: Theme.colText1
                 radius: 15
                 clip: true
 
@@ -130,12 +133,15 @@ Item {
                     anchors.centerIn: parent
                     height: parent.height
                     width: parent.width
-                    source: model.path
+                    source: {
+                        model.thumb;
+                    }
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     MouseArea {
                         anchors.fill: parent
                         onClicked: {
+                            console.log(model.thumb, model.path);
                             Quickshell.execDetached(["/home/neros/.alice/bin/bg-next", model.path]);
                             Data.removeWithCaller(screen, "WindowTint");
                         }
