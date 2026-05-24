@@ -42,8 +42,18 @@ Item {
                 }
             },
             State {
+                name: "pendingcharge"
+                when: device.state === UPowerDeviceState.PendingCharge
+                PropertyChanges {
+                    target: battery
+                    icons: ["󰔟"]
+                    layout: ["icon", "percentage"] // Kept percentage here so you can see your 9% while waiting!
+                }
+            },
+            State {
                 name: "discharging"
-                when: device.state !== UPowerDeviceState.Charging && device.state !== UPowerDeviceState.FullyCharged
+                // EXPLICITLY check that it is not charging, full, OR pending
+                when: device.state !== UPowerDeviceState.Charging && device.state !== UPowerDeviceState.FullyCharged && device.state !== UPowerDeviceState.PendingCharge
                 PropertyChanges {
                     target: battery
                     icons: ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]
