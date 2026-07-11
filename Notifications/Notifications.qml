@@ -9,17 +9,28 @@ Item {
     id: notificationArea
 
     required property var screen
+    required property var top_cords
     anchors.right: parent.right
-    anchors.top: parent.top
+    y: top_cords
     property bool active: Data.get(screen, "Notification")
-    // Use implicit sizing - Item will be as small as its content
+
     implicitWidth: notifyColumn.implicitWidth
     implicitHeight: active ? notifyColumn.implicitHeight : 0
+    property int showTime: 5
 
     property int notificationWidth: 300
     property int notificationHeight: 70
     property int margin: 10
     property int spacing: 8
+
+    Behavior on y {
+        NumberAnimation {
+            duration: root.barHidden ? root.hideDuration : root.showDuration // S-curves need more time to show off the "slow" parts
+            easing.type: root.barHidden ? Easing.Bezier : Easing.OutBack
+            easing.overshoot: 3.5
+            easing.bezierCurve: [0.7, 0, 0.3, 1, 1, 1]  // THE RETURN (Extreme S-Curve)
+        }
+    }
     NotificationServer {
         id: notificationServer
         onNotification: notification => {
@@ -68,14 +79,38 @@ Item {
                         anchors.fill: parent
                         anchors.margins: 10
                         spacing: 12
-
-                        Rectangle {
+                        Item {
+                            id: barContainer
                             width: 4
                             Layout.fillHeight: true
-                            color: Theme.colText1
-                            radius: 2
-                        }
+                            Rectangle {
+                                id: lifetimeBar
+                                width: 4
+                                color: Theme.colText1
+                                radius: 2
+                                height: notificationArea.notificationHeight - 20
 
+                                NumberAnimation on height {
+                                    id: barShrinkAnimation
+                                    from: notificationArea.notificationHeight - 20
+                                    to: 0
+                                    duration: modelData.expireTimeout <= 0 ? notificationArea.showTime * 1000 : modelData.expireTimeout
+                                    running: true
+                                }
+                                NumberAnimation on y {
+                                    to: notificationArea.notificationHeight - 20
+                                    from: 0
+                                    duration: modelData.expireTimeout <= 0 ? notificationArea.showTime * 1000 : modelData.expireTimeout
+                                    running: true
+                                }
+                            }
+                            Rectangle {
+                                width: 4
+                                color: Theme.colText1Muted
+                                radius: 2
+                                height: notificationArea.notificationHeight - 20
+                            }
+                        }
                         ColumnLayout {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
@@ -107,6 +142,7 @@ Item {
                     // Entry animation on creation
                     Component.onCompleted: {
                         entryAnimation.start();
+                        showTimer.start();
                     }
 
                     SequentialAnimation {
@@ -154,15 +190,7 @@ Item {
                                 target: notificationCard
                                 property: "dragOffset"
                                 to: notificationWidth + 50
-                                // Duration will be set dynamically based on remaining distance
                                 easing.type: Easing.OutCubic
-                            }
-
-                            NumberAnimation {
-                                target: notificationCard
-                                property: "opacity"
-                                to: 0
-                                duration: 200
                             }
                         }
 
@@ -175,7 +203,14 @@ Item {
                             }
                         }
                     }
-
+                    Timer {
+                        id: showTimer
+                        interval: modelData.expireTimeout == -1 ? notificationArea.showTime * 1000 : modelData.expireTimeout
+                        repeat: false
+                        onTriggered: {
+                            dismissAnimation.start();
+                        }
+                    }
                     MouseArea {
                         id: mouseArea
                         anchors.fill: parent
@@ -207,7 +242,7 @@ Item {
 
                                 // Calculate duration based on velocity
                                 // Clamp between 150-400ms for reasonable animation
-                                let calculatedDuration = velocity > 0.1 ? Math.min(400, Math.max(150, remainingDistance / velocity)) : 300;
+                                let calculatedDuration = velocity > 0.1 ? Math.min(1000, Math.max(10, remainingDistance / velocity)) : 300;
                                 dismissSlideAnimation.duration = calculatedDuration;
 
                                 dismissAnimation.start();

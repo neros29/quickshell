@@ -78,6 +78,7 @@ Scope {
                 Notifications {
                     id: notification
                     screen: screenScope.modelData.name
+                    top_cords: bar.y + bar.height
                     z: 1
                 }
                 AppLauncher {
